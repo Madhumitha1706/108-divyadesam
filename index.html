@@ -38,7 +38,19 @@ h1{font-family:Marcellus,serif;font-weight:400;font-size:clamp(2.4rem,6vw,4.2rem
 .stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.92rem}
 .stat b{color:#f4c97a}
 /* Near search */
-.near{margin:-26px auto 0;position:relative;z-index:3;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px}
+.tracker{margin:-26px auto 0;position:relative;z-index:3;background:var(--surface);border:2px solid var(--marigold);border-radius:20px;box-shadow:var(--shadow);padding:22px}
+.tracker .row{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.tracker h2{font-family:Marcellus,serif;font-weight:400;font-size:1.7rem;margin:0 0 6px}
+.tracker .sub{color:var(--muted);margin:0;max-width:34rem}
+.tracker .score{text-align:center;min-width:190px;flex:0 1 260px}
+.tracker .score .big{font-family:Marcellus,serif;font-size:2.5rem;line-height:1;color:var(--teal)}
+@media (prefers-color-scheme:dark){.tracker .score .big{color:#7fd1bd}}
+.tracker .score .of{color:var(--muted);font-weight:700;margin-top:4px}
+.progress{height:12px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:12px}
+.progress i{display:block;height:100%;width:0;background:var(--marigold);border-radius:999px;transition:width .35s ease}
+.tracker .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.tracker .filters .lbl{margin:0}
+.near{margin:18px auto 0;position:relative;z-index:3;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px}
 .near h2,.section h2{font-family:Marcellus,serif;font-weight:400;font-size:1.7rem;margin:0 0 6px}
 .near .sub{color:var(--muted);margin:0 0 16px}
 .near form{display:flex;gap:10px;flex-wrap:wrap}
@@ -106,8 +118,22 @@ input:focus{outline:3px solid color-mix(in srgb,var(--marigold) 45%,transparent)
 .card .loc{margin:0;color:var(--muted)}
 .card .deity{margin:0;font-size:.94rem;color:var(--muted)}
 .card .deity b{color:var(--ink);font-weight:600}
-.card .actions{margin-top:auto;padding-top:12px;display:flex;gap:8px;flex-wrap:wrap}
-.card .celestial{margin-top:auto;padding-top:12px;color:var(--gold);font-weight:700}
+.card .actions{padding-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.card .spacer{margin-top:auto}
+.card .celestial{padding-top:2px;color:var(--gold);font-weight:700;margin:0}
+.card.is-visited{border-color:var(--teal);background:color-mix(in srgb,var(--chip) 55%,var(--surface))}
+.card.is-visited .num{background:var(--teal);color:#fff;border-color:var(--teal)}
+.result.is-visited{border-color:var(--teal)}
+.visited-toggle{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:2px solid var(--teal);background:var(--surface);color:var(--teal);border-radius:12px;padding:10px 16px;font-weight:800;cursor:pointer;min-height:46px}
+.visited-toggle .box{display:grid;place-items:center;width:22px;height:22px;border:2px solid currentColor;border-radius:6px;font-size:.95rem;line-height:1;flex:0 0 auto}
+.visited-toggle:hover{background:var(--chip)}
+.visited-toggle[aria-pressed=true]{background:var(--teal);color:#fff}
+.visited-toggle[aria-pressed=true] .box{background:#fff;color:var(--teal);border-color:#fff}
+@media (prefers-color-scheme:dark){.visited-toggle{color:#7fd1bd;border-color:#2e8b78}.visited-toggle[aria-pressed=true]{background:#176354;color:#fff}.visited-toggle[aria-pressed=true] .box{color:#176354}}
+.card .visited-toggle{width:100%;margin-top:10px}
+.card .actions{margin-top:0}
+.visit-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.visit-filter .lbl{margin:0}
 .empty{border:1.5px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--muted)}
 footer{margin-top:52px;background:var(--teal-deep);color:#cfe0d6;padding:34px 0 calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 footer h2{font-family:Marcellus,serif;font-weight:400;color:#fff;margin:0 0 10px;font-size:1.4rem}
@@ -129,17 +155,40 @@ footer a{color:#f4c97a}
   <div class="wrap"><div class="inner">
     <p class="kicker">Naalayira Divya Prabandham</p>
     <h1>The 108 Divya Desams</h1>
-    <p class="lede">The 108 sacred abodes of Vishnu sung by the twelve Alvars — every temple with its location, one tap to open it in Google Maps, and a search to find the desams near any place you are travelling to.</p>
+    <p class="lede">The 108 sacred abodes of Vishnu sung by the twelve Alvars — every temple with its location, one tap to open it in Google Maps, a search to find the desams near any place you are travelling to, and a visited tracker to tick each one off as you go.</p>
     <div class="stats">
       <span class="stat"><b>108</b> Divya Desams</span>
       <span class="stat"><b>106</b> on earth</span>
       <span class="stat"><b>84</b> in Tamil Nadu</span>
       <span class="stat"><b>2</b> celestial</span>
+      <span class="stat"><b id="heroVisited">0</b> of 108 visited</span>
     </div>
   </div></div>
 </header>
 
 <main class="wrap">
+  <section class="tracker" aria-labelledby="trackerH">
+    <div class="row">
+      <div>
+        <h2 id="trackerH">Your visited temples</h2>
+        <p class="sub">Tap <strong>“Mark visited”</strong> on any temple card below — or in the nearby-search results — to tick it off. Your ticks are saved on this device, so they will still be here when you come back. No account needed.</p>
+      </div>
+      <div class="score">
+        <div class="big"><span id="visitedCount">0</span> of 108</div>
+        <div class="of">visited</div>
+        <div class="progress" role="progressbar" aria-label="Divya Desams visited" aria-valuemin="0" aria-valuemax="108" aria-valuenow="0" id="visitedBar"><i id="visitedFill"></i></div>
+      </div>
+    </div>
+    <div class="filters">
+      <span class="lbl" id="visitFilterLblTop">Show:</span>
+      <div class="chips" role="group" aria-labelledby="visitFilterLblTop">
+        <button type="button" data-visit-filter="all" aria-pressed="true">All temples</button>
+        <button type="button" data-visit-filter="visited" aria-pressed="false">Visited</button>
+        <button type="button" data-visit-filter="not" aria-pressed="false">Not visited</button>
+      </div>
+    </div>
+  </section>
+
   <section class="near" aria-labelledby="nearH">
     <h2 id="nearH">Temples near a place</h2>
     <p class="sub">Enter a town, city or landmark and choose a radius — you will get every Divya Desam within that distance, nearest first.</p>
@@ -190,13 +239,21 @@ footer a{color:#f4c97a}
 
   <section class="section" aria-labelledby="browseH">
     <h2 id="browseH">All 108, by region</h2>
-    <p class="sub">In the traditional order, grouped by nadu. Tap a temple name — or “Google Maps” — to open its location; “Directions” starts navigation from wherever you are.</p>
+    <p class="sub">In the traditional order, grouped by nadu. Tap a temple name — or “Google Maps” — to open its location; “Directions” starts navigation from wherever you are. Use “Mark visited” on a card to tick that temple off your list.</p>
     <div class="toolbar">
       <div>
         <label class="lbl" for="filterInput">Search by temple, place or deity</label>
         <input type="search" id="filterInput" placeholder="e.g. Srirangam, Kanchipuram, Narasimha…" autocomplete="off">
       </div>
       <div class="chips" id="regionChips" role="group" aria-label="Filter by region"></div>
+      <div class="visit-filter">
+        <span class="lbl" id="visitFilterLbl">Visited:</span>
+        <div class="chips" role="group" aria-labelledby="visitFilterLbl">
+          <button type="button" data-visit-filter="all" aria-pressed="true">All temples</button>
+          <button type="button" data-visit-filter="visited" aria-pressed="false">Visited</button>
+          <button type="button" data-visit-filter="not" aria-pressed="false">Not visited</button>
+        </div>
+      </div>
       <p id="count" role="status"></p>
     </div>
     <div id="list"></div>
@@ -237,6 +294,68 @@ function dirUrl(t){
 function displayName(t){
   return t.name;
 }
+/* ---------- Visited tracker (saved on this device) ---------- */
+var VISITED_KEY = "divya-desam-visited-v1";
+var visited = {};
+try{
+  (JSON.parse(localStorage.getItem(VISITED_KEY) || "[]") || []).forEach(function(n){
+    if(n>=1 && n<=108) visited[n]=true;
+  });
+}catch(e){ visited = {}; }
+var visitFilter = "all", shownCount = 108;
+function visitedTotal(){ return Object.keys(visited).length; }
+function saveVisited(){
+  try{ localStorage.setItem(VISITED_KEY, JSON.stringify(Object.keys(visited).map(Number))); }catch(e){}
+}
+function visitedBtnHtml(t){
+  var on = !!visited[t.n];
+  return '<button type="button" class="visited-toggle" data-visited="'+t.n+'" aria-pressed="'+on+'"'
+    +' aria-label="'+(on ? "Mark "+esc(t.name)+" as not visited" : "Mark "+esc(t.name)+" as visited")+'">'
+    +'<span class="box" aria-hidden="true">'+(on ? "✓" : "")+'</span>'+(on ? "Visited" : "Mark visited")+'</button>';
+}
+function updateProgress(){
+  var total = visitedTotal();
+  document.getElementById("visitedCount").textContent = total;
+  document.getElementById("heroVisited").textContent = total;
+  document.getElementById("visitedFill").style.width = (total/108*100) + "%";
+  document.getElementById("visitedBar").setAttribute("aria-valuenow", total);
+  var c=document.getElementById("count");
+  if(c) c.textContent = "Showing " + shownCount + " of 108 Divya Desams · " + total + " of 108 visited";
+}
+function syncVisitedButtons(n){
+  var t = TEMPLES[n-1], on = !!visited[n];
+  document.querySelectorAll('[data-visited="'+n+'"]').forEach(function(b){
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.setAttribute("aria-label", on ? "Mark "+t.name+" as not visited" : "Mark "+t.name+" as visited");
+    b.innerHTML = '<span class="box" aria-hidden="true">'+(on ? "✓" : "")+'</span>'+(on ? "Visited" : "Mark visited");
+    var holder = b.closest(".card, .result");
+    if(holder) holder.classList.toggle("is-visited", on);
+  });
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("[data-visited]") : null;
+  if(!b) return;
+  var n = parseInt(b.getAttribute("data-visited"), 10);
+  if(visited[n]) delete visited[n]; else visited[n] = true;
+  saveVisited();
+  updateProgress();
+  syncVisitedButtons(n);
+  if(visitFilter !== "all") renderList();
+});
+function setVisitFilter(value, scroll){
+  visitFilter = value;
+  document.querySelectorAll("[data-visit-filter]").forEach(function(x){
+    x.setAttribute("aria-pressed", x.getAttribute("data-visit-filter")===value ? "true" : "false");
+  });
+  renderList();
+  if(scroll) document.getElementById("browseH").scrollIntoView({block:"start",behavior:"instant"});
+}
+document.querySelectorAll("[data-visit-filter]").forEach(function(b){
+  b.addEventListener("click", function(){
+    setVisitFilter(b.getAttribute("data-visit-filter"), !!b.closest(".tracker"));
+  });
+});
+
 /* ---------- Browse list ---------- */
 var activeRegion = "All regions", filterText = "";
 var chipsEl = document.getElementById("regionChips");
@@ -262,11 +381,11 @@ function cardHtml(t){
   var heading = t.lat
     ? '<h4><a target="_blank" rel="noopener" href="'+mapsUrl(t)+'">'+title+'</a></h4>'
     : '<h4>'+title+'</h4>';
-  return '<article class="card" id="temple-'+t.n+'"><div class="top"><span class="num">'+t.n+'</span><div>'
+  return '<article class="card'+(visited[t.n] ? ' is-visited' : '')+'" id="temple-'+t.n+'"><div class="top"><span class="num">'+t.n+'</span><div>'
     + heading + templeLine + '</div></div>'
     + '<p class="loc">'+esc(t.loc)+'</p>'
     + '<p class="deity"><b>Perumal &amp; Thayar:</b> '+esc(t.deity)+'</p>'
-    + actions + '</article>';
+    + '<div class="spacer"></div>' + visitedBtnHtml(t) + actions + '</article>';
 }
 function renderList(){
   var list=document.getElementById("list"), shown=0, html="";
@@ -274,6 +393,8 @@ function renderList(){
     if(activeRegion!=="All regions" && activeRegion!==r[0]) return;
     var items=TEMPLES.filter(function(t){
       if(t.region!==r[0]) return false;
+      if(visitFilter==="visited" && !visited[t.n]) return false;
+      if(visitFilter==="not" && visited[t.n]) return false;
       if(!filterText) return true;
       return (t.n+" "+t.name+" "+t.temple+" "+t.loc+" "+t.deity+" "+t.region).toLowerCase().indexOf(filterText)>-1;
     });
@@ -282,10 +403,17 @@ function renderList(){
     html+='<div class="region"><h3>'+esc(r[0])+'</h3><p>'+esc(r[1])+'</p><div class="grid">'
       + items.map(cardHtml).join("") + '</div></div>';
   });
-  list.innerHTML = html || '<div class="empty">No temples match that search. Try a place name like “Kumbakonam” or a deity like “Narasimha”.</div>';
-  document.getElementById("count").textContent = "Showing " + shown + " of 108 Divya Desams";
+  var emptyMsg = "No temples match that search. Try a place name like “Kumbakonam” or a deity like “Narasimha”.";
+  if(visitFilter==="visited" && !visitedTotal())
+    emptyMsg = "You have not marked any temple as visited yet. Tap “Mark visited” on a temple card and it will appear here.";
+  else if(visitFilter==="not" && visitedTotal()===108)
+    emptyMsg = "All 108 Divya Desams visited — mission complete. Govinda, Govinda!";
+  list.innerHTML = html || '<div class="empty">'+emptyMsg+'</div>';
+  shownCount = shown;
+  document.getElementById("count").textContent = "Showing " + shown + " of 108 Divya Desams · " + visitedTotal() + " of 108 visited";
 }
 renderList();
+updateProgress();
 
 /* ---------- Map ---------- */
 (function(){
@@ -303,8 +431,11 @@ renderList();
       onSelectPlace:function(index){
         if(index===null||index===undefined) return;
         var t=earthly[index]; if(!t) return;
-        if(activeRegion!=="All regions"||filterText){
-          activeRegion="All regions"; filterText="";
+        if(activeRegion!=="All regions"||filterText||visitFilter!=="all"){
+          activeRegion="All regions"; filterText=""; visitFilter="all";
+          document.querySelectorAll("[data-visit-filter]").forEach(function(x){
+            x.setAttribute("aria-pressed", x.getAttribute("data-visit-filter")==="all" ? "true" : "false");
+          });
           document.getElementById("filterInput").value="";
           chipsEl.querySelectorAll("button").forEach(function(x,i){x.setAttribute("aria-pressed", i===0?"true":"false")});
           renderList();
@@ -388,11 +519,12 @@ function haversine(lat1,lng1,lat2,lng2){
 }
 function resultHtml(t,d){
   var dist=d<0.1 ? "here" : d.toFixed(1)+" km";
-  return '<li class="result"><div class="dist"><b>'+dist+'</b><span>away</span></div>'
+  return '<li class="result'+(visited[t.n] ? ' is-visited' : '')+'"><div class="dist"><b>'+dist+'</b><span>away</span></div>'
     +'<div class="body"><h3>'+t.n+'. '+esc(t.name)+'</h3>'
     +'<p>'+esc(t.temple)+' · '+esc(t.loc)+'</p>'
     +'<p>'+esc(t.deity)+'</p></div>'
-    +'<div class="actions"><a class="btn btn-map" target="_blank" rel="noopener" href="'+mapsUrl(t)+'">Google Maps</a>'
+    +'<div class="actions">'+visitedBtnHtml(t)
+    +'<a class="btn btn-map" target="_blank" rel="noopener" href="'+mapsUrl(t)+'">Google Maps</a>'
     +'<a class="btn btn-dir" target="_blank" rel="noopener" href="'+dirUrl(t)+'">Directions</a></div></li>';
 }
 function showNear(lat,lng,label){
